@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Tablets (768 to 1023 px) have no design of their own: they show the desktop page scaled down to fit.
+(() => {
+  const portrait = matchMedia('(orientation: portrait)');
+  const fit = () => {
+    const w = Math[portrait.matches ? 'min' : 'max'](screen.width, screen.height);
+    document.querySelector('meta[name=viewport]').content = w >= 768 && w < 1024 ? 'width=1024' : 'width=device-width, initial-scale=1';
+  };
+  portrait.addEventListener('change', fit);
+  fit();
+})();
+</script>
+<meta name="robots" content="noindex">
+<title>AM Parts: prototyp webu</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="header"><div class="wrap">
+  <a class="logo" href="#uvod" aria-label="AM Parts, na začátek stránky"><svg viewBox="21.88 21.88 258.15 83.2" aria-hidden="true"><path class="grey" d="M56.56,83.22c.19-.57.25-1.21.25-1.71v-4.27c-5.53-.12-10.81,1.08-10.81,5.79,0,3.06,1.97,4.46,4.45,4.46C53.57,87.49,55.86,85.45,56.56,83.22ZM21.88,43.75v48.63h22.16c-3.75-1.44-5.81-4.92-5.81-8.52,0-7.83,6.94-11.77,18.39-11.71v-.5c0-2.04-.83-5.41-6.3-5.41-3.05,0-6.23.95-8.33,2.29l-1.53-5.09c2.29-1.4,6.3-2.74,11.2-2.74,9.92,0,12.79,6.3,12.79,13.04v11.2c0,2.8.12,5.54.44,7.44h5.63v-48.63H21.88ZM57.13,88.95c-1.18,1.49-2.87,2.71-4.93,3.43h5.63l-.51-3.43H57.13Z"/><path class="blue" d="M109.02,67.06c-2.67,0-4.64,1.91-5.47,4.14-.19.76-.38,1.72-.38,2.61v18.57h11.39v-17.11C114.56,70.12,112.78,67.06,109.02,67.06ZM70.52,21.87v70.51h5.99v-21.75c0-3.57-.06-6.56-.25-9.23h6.74l.32,4.58h.19c1.53-2.42,4.33-5.28,9.54-5.28,4.08,0,7.26,2.29,8.59,5.73h.13c1.08-1.72,2.35-2.99,3.82-3.88,1.72-1.21,3.69-1.85,6.23-1.85,2.68,0,5.36.96,7.33,3.25V21.87H70.52ZM90.19,67.06c-2.93,0-4.9,2.29-5.6,4.46-.32.76-.44,1.65-.44,2.54v18.32h11.39v-17.94C95.54,70.12,93.82,67.06,90.19,67.06Z"/><g><path class="grey" d="M143.57,71.68c0-4.08-.13-7.4-.25-10.33h6.89l.38,4.78h.13c2.29-3.51,5.93-5.48,10.65-5.48,7.15,0,13.08,6.12,13.08,15.82,0,11.23-7.08,16.65-14.16,16.65-3.9,0-7.15-1.66-8.74-4.15h-.13v16.08h-7.85V71.68ZM151.42,79.4c0,.77.06,1.47.25,2.17.77,3.19,3.58,5.49,6.89,5.49,4.98,0,7.91-4.15,7.91-10.27,0-5.49-2.67-9.95-7.72-9.95-3.25,0-6.25,2.36-7.01,5.8-.19.64-.32,1.34-.32,1.98V79.4Z"/><path class="grey" d="M198.37,92.42l-.51-3.45h-.19c-1.91,2.43-5.17,4.15-9.19,4.15-6.25,0-9.76-4.53-9.76-9.25,0-7.85,6.96-11.8,18.44-11.74v-.51c0-2.04-.83-5.42-6.32-5.42-3.06,0-6.25.95-8.35,2.29l-1.53-5.1c2.29-1.4,6.31-2.74,11.22-2.74,9.96,0,12.83,6.31,12.83,13.08v11.22c0,2.81.12,5.55.44,7.47H198.37ZM197.35,77.23c-5.55-.12-10.84,1.09-10.84,5.81,0,3.06,1.97,4.47,4.46,4.47,3.13,0,5.42-2.05,6.13-4.28.19-.57.25-1.21.25-1.72V77.23Z"/><path class="grey" d="M213.3,71.36c0-4.21-.07-7.2-.26-10.01h6.83l.26,5.93h.25c1.53-4.4,5.17-6.63,8.49-6.63.76,0,1.21.06,1.84.19v7.4c-.63-.13-1.33-.26-2.29-.26-3.77,0-6.32,2.43-7.02,5.94-.13.7-.25,1.53-.25,2.42v16.08h-7.85V71.36Z"/><path class="grey" d="M246.47,52.48v8.87h7.47v5.87h-7.47v13.71c0,3.77,1.02,5.75,4.02,5.75,1.34,0,2.36-.2,3.06-.39l.13,6c-1.15.45-3.19.77-5.68.77-2.87,0-5.29-.96-6.76-2.56-1.66-1.78-2.42-4.59-2.42-8.67v-14.61h-4.47v-5.87h4.47v-7.02L246.47,52.48Z"/><path class="grey" d="M259.49,85.21c1.78,1.08,5.16,2.23,7.97,2.23,3.44,0,4.98-1.4,4.98-3.44s-1.28-3.19-5.11-4.53c-6.06-2.11-8.61-5.43-8.55-9.06,0-5.49,4.53-9.76,11.74-9.76,3.45,0,6.45.89,8.23,1.85l-1.53,5.55c-1.34-.77-3.83-1.79-6.57-1.79s-4.34,1.34-4.34,3.25,1.47,2.94,5.42,4.34c5.62,2.04,8.23,4.92,8.3,9.51,0,5.61-4.4,9.7-12.63,9.7-3.77,0-7.15-.9-9.45-2.17L259.49,85.21Z"/></g></svg></a>
+  <nav class="label" aria-label="Hlavní"><a href="#co-dodavame">Co dodáváme</a><a href="#vyhody">Výhody</a><a href="#kvalita">Kvalita</a><a class="btn inverse" href="#poptavka"><span class="wide">Nezávazně poptat</span><span class="narrow">Poptat</span></a></nav>
+  <button class="menu-button" type="button" aria-haspopup="dialog" aria-label="Otevřít menu"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M120-240v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z"/></svg></button>
+</div></header>
+
+<!-- Phones only. The logo is copied from the header by main.js. -->
+<dialog class="menu" aria-label="Menu">
+  <div class="menu-top"><a class="logo" href="#uvod" aria-label="AM Parts, na začátek stránky"></a><button class="menu-button" type="button" aria-label="Zavřít menu" autofocus><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M256-213.85 213.85-256l224-224-224-224L256-746.15l224 224 224-224L746.15-704l-224 224 224 224L704-213.85l-224-224-224 224Z"/></svg></button></div>
+  <nav class="title" aria-label="Menu"><a href="#co-dodavame">Co dodáváme</a><a href="#vyhody">Výhody</a><a href="#kvalita">Kvalita</a></nav>
+  <div class="menu-contact"><p class="strong">Pavel Vaculík</p><p>[doplnit telefon]</p><a class="btn" href="#poptavka">Nezávazně poptat</a></div>
+</dialog>
+
+<main>
+<section class="hero" id="uvod">
+  <div class="wrap hero-main">
+    <div class="hero-copy">
+      <h1>Odlitky a&nbsp;výkovky z&nbsp;Asie <span class="keep">až&nbsp;o&nbsp;80&nbsp;% levněji</span></h1>
+      <p>Dovážíme díly na míru z&nbsp;Číny, <span class="nowrap">Tchaj-wanu</span> a&nbsp;Indie. Oproti evropské slévárně ušetříte, oproti přímému nákupu v&nbsp;Asii méně riskujete.</p>
+      <a class="btn inverse" href="#poptavka">Nezávazně poptat</a>
+    </div>
+    <div class="part3d" role="img" aria-label="Kovový odlitek skříně s obrobenými přírubami"><img src="assets/poster.webp" alt="" fetchpriority="high" draggable="false"></div>
+  </div>
+  <ul class="wrap proof">
+    <li><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M739.1-117.62 451.13-406.05q-23.28 10.31-47.12 16.64-23.83 6.33-50.8 6.33-90.57 0-154.12-63.57-63.55-63.57-63.55-154.17 0-24.21 5.21-47.23 5.22-23.03 15.3-44.21l141.23 139.18 105.85-103.89-139.28-140.82q21.12-10.16 43.33-16.18 22.2-6.03 46.26-6.03 91.41 0 155.55 63.98 64.14 63.98 64.14 155.15 0 28.33-5.95 52.16-5.95 23.84-17.03 45.58L838.9-214.18l-99.8 96.56Zm.46-47.02 50.29-50.28L507.9-496.87q15.38-22.21 23.38-49.27 8-27.07 8-54.68 0-77.44-62.01-137.58-62.01-60.14-154.76-46.88L451.33-656l-154.2 150.97L170.1-631.9q-10.64 103.16 50.27 159.07 60.9 55.91 133.07 55.91 26.61 0 53.56-7.62 26.95-7.61 49.49-23.69l283.07 283.59ZM473.13-483.79Z"/></svg>20 let dovážíme z&nbsp;Asie</li>
+    <li><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m437.18-368.62 199.13-198.61-23.67-24.03-174.49 174.49-90.71-90.72L322.95-483l114.23 114.38ZM480-121.69q-120.69-36.28-200.35-147.27Q200-379.95 200-518.1v-214.36l280-104.62 280 104.62v214.36q0 138.15-79.65 249.14Q600.69-157.97 480-121.69Zm0-36Q587.23-191.97 656.69-293t69.46-225.1v-191.11l-246.15-92-246.15 92v191.11q0 124.07 69.46 225.1T480-157.69Zm0-321.54Z"/></svg>Prověření dodavatelé</li>
+    <li><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M285.23-163.08 280-197.95 387.28-493.9q6.95 5.59 14.22 9.32 7.27 3.73 15.22 5.91L311.9-188.41l-26.67 25.33Zm389.54 0-26.67-25.33L542.97-478q7.44-2.69 15.04-6.17 7.61-3.47 14.55-9.57L680-197.95l-5.23 34.87ZM409.23-569.23Q380-598.46 380-640q0-39.97 24.99-66.81 24.98-26.83 58.09-30.93V-840h33.84v102.26q33.11 4.1 58.09 30.93Q580-679.97 580-640q0 41.54-29.23 70.77Q521.54-540 480-540q-41.54 0-70.77-29.23Zm117.58-23.96q19.34-19.35 19.34-46.81t-19.34-46.81q-19.35-19.34-46.81-19.34t-46.81 19.34q-19.34 19.35-19.34 46.81t19.34 46.81q19.35 19.34 46.81 19.34t46.81-19.34Z"/></svg>Evropské normy</li>
+  </ul>
+</section>
+
+<section class="range" id="co-dodavame"><div class="wrap">
+  <h2 class="heading">Odlitky, výkovky a&nbsp;součástky podle vašeho zadání</h2>
+  <div class="cards">
+    <div class="card castings"><h3 class="heading">Odlitky</h3><p>Z&nbsp;bíle i&nbsp;šedé litiny a&nbsp;hliníku, dle vašeho výkresu.</p></div>
+    <div class="card forgings"><h3 class="heading">Výkovky</h3><p>Podle výkresu, náčrtu nebo vzorku.</p></div>
+    <div class="card components"><h3 class="heading">Strojírenské součástky</h3><p>Další díly pro vaši výrobu.</p></div>
+  </div>
+</div></section>
+
+<section class="choice still" id="provedeni">
+  <div class="pin">
+    <h2 class="sr">Doručíme polotovar nebo hotový díl</h2>
+    <div class="track">
+      <div class="stage-wrap">
+        <div class="stage" role="img" aria-label="Technický výkres téhož dílu v řezu: jako polotovar s přídavkem na obrábění a jako hotový obrobený díl.">
+          <svg class="finished" viewBox="0 0 772 540" aria-hidden="true"><defs><linearGradient id="bore1" x2="0" y2="1"><stop offset="0" stop-color="#8DB6F2"/><stop offset="0.5" stop-color="#B4D0F8"/><stop offset="1" stop-color="#8DB6F2"/></linearGradient><linearGradient id="bore2" x2="0" y2="1"><stop offset="0" stop-color="#B9D3FA"/><stop offset="0.5" stop-color="#EAF2FF"/><stop offset="1" stop-color="#B9D3FA"/></linearGradient></defs>
+<path fill-rule="evenodd" fill="#629CF1" fill-opacity="0.14" d="M40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 148 L40.3 142.8 L41.4 138.3 L43.1 134.5 L45.5 131.4 L48.6 128.9 L52.4 127.1 L56.8 125.9 L62 125.4 L174 122.6 L179.2 122.1 L183.6 120.9 L187.4 119.1 L190.5 116.6 L192.9 113.5 L194.6 109.7 L195.7 105.2 L196 100 L196 42 L196.3 36.8 L197.4 32.4 L199.1 28.6 L201.5 25.5 L204.6 23.1 L208.4 21.4 L212.8 20.3 L218 20 L326 20 L331.2 20.3 L335.6 21.4 L339.4 23.1 L342.5 25.5 L344.9 28.6 L346.6 32.4 L347.7 36.8 L348 42 L348 70 L348.3 75.2 L349.4 79.7 L351.1 83.5 L353.5 86.6 L356.6 89.1 L360.4 90.9 L364.8 92 L370 92.5 L590 97.6 L594.2 98 L597.9 98.9 L601 100.4 L603.5 102.4 L605.5 105 L606.9 108.1 L607.7 111.8 L608 116 L608 116 L608.3 120.2 L609.1 123.9 L610.5 127 L612.5 129.7 L615 131.7 L618.1 133.2 L621.8 134.2 L626 134.6 L710 137.3 L715.2 137.8 L719.6 139 L723.4 140.8 L726.5 143.3 L728.9 146.5 L730.6 150.3 L731.7 154.8 L732 160 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 Z M58 186 L58 154 L66 146 L214 146 L214 44 L222 36 L322 36 L330 44 L330 116 L582 116 L590 124 L590 158 L708 158 L716 166 L716 208 L194 208 L194 186 Z"/>
+<path fill-rule="evenodd" fill="#629CF1" fill-opacity="0.14" d="M40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 392 L40.3 397.2 L41.4 401.7 L43.1 405.5 L45.5 408.6 L48.6 411.1 L52.4 412.9 L56.8 414.1 L62 414.6 L174 417.4 L179.2 417.9 L183.6 419.1 L187.4 420.9 L190.5 423.4 L192.9 426.5 L194.6 430.3 L195.7 434.8 L196 440 L196 498 L196.3 503.2 L197.4 507.6 L199.1 511.4 L201.5 514.5 L204.6 516.9 L208.4 518.6 L212.8 519.7 L218 520 L326 520 L331.2 519.7 L335.6 518.6 L339.4 516.9 L342.5 514.5 L344.9 511.4 L346.6 507.6 L347.7 503.2 L348 498 L348 470 L348.3 464.8 L349.4 460.3 L351.1 456.5 L353.5 453.4 L356.6 450.9 L360.4 449.1 L364.8 448 L370 447.5 L590 442.4 L594.2 442 L597.9 441.1 L601 439.6 L603.5 437.6 L605.5 435 L606.9 431.9 L607.7 428.2 L608 424 L608 424 L608.3 419.8 L609.1 416.1 L610.5 412.9 L612.5 410.4 L615 408.3 L618.1 406.8 L621.8 405.8 L626 405.4 L710 402.7 L715.2 402.2 L719.6 401 L723.4 399.2 L726.5 396.7 L728.9 393.5 L730.6 389.7 L731.7 385.2 L732 380 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 Z M58 354 L58 386 L66 394 L214 394 L214 496 L222 504 L322 504 L330 496 L330 424 L582 424 L590 416 L590 382 L708 382 L716 374 L716 332 L194 332 L194 354 Z"/>
+<rect x="58" y="186" width="136" height="168" fill="url(#bore2)"/>
+<rect x="194" y="208" width="522" height="124" fill="url(#bore2)"/>
+<path fill="none" stroke="#629CF1" stroke-width="1.25" stroke-dasharray="6 5" d="M40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 148 L40.3 142.8 L41.4 138.3 L43.1 134.5 L45.5 131.4 L48.6 128.9 L52.4 127.1 L56.8 125.9 L62 125.4 L174 122.6 L179.2 122.1 L183.6 120.9 L187.4 119.1 L190.5 116.6 L192.9 113.5 L194.6 109.7 L195.7 105.2 L196 100 L196 42 L196.3 36.8 L197.4 32.4 L199.1 28.6 L201.5 25.5 L204.6 23.1 L208.4 21.4 L212.8 20.3 L218 20 L326 20 L331.2 20.3 L335.6 21.4 L339.4 23.1 L342.5 25.5 L344.9 28.6 L346.6 32.4 L347.7 36.8 L348 42 L348 70 L348.3 75.2 L349.4 79.7 L351.1 83.5 L353.5 86.6 L356.6 89.1 L360.4 90.9 L364.8 92 L370 92.5 L590 97.6 L594.2 98 L597.9 98.9 L601 100.4 L603.5 102.4 L605.5 105 L606.9 108.1 L607.7 111.8 L608 116 L608 116 L608.3 120.2 L609.1 123.9 L610.5 127 L612.5 129.7 L615 131.7 L618.1 133.2 L621.8 134.2 L626 134.6 L710 137.3 L715.2 137.8 L719.6 139 L723.4 140.8 L726.5 143.3 L728.9 146.5 L730.6 150.3 L731.7 154.8 L732 160 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224"/>
+<path fill="#FFFFFF" d="M58 186 L58 154 L66 146 L214 146 L214 44 L222 36 L322 36 L330 44 L330 116 L582 116 L590 124 L590 158 L708 158 L716 166 L716 208 L194 208 L194 186 Z"/>
+<path class="fine" fill="none" stroke="#629CF1" stroke-opacity="0.40" stroke-width="1" d="M58 163 L75 146 M58 176 L88 146 M61 186 L101 146 M74 186 L114 146 M214 46 L224 36 M87 186 L127 146 M214 59 L237 36 M100 186 L140 146 M214 72 L250 36 M113 186 L153 146 M214 85 L263 36 M126 186 L166 146 M214 98 L276 36 M139 186 L179 146 M214 111 L289 36 M152 186 L192 146 M214 124 L302 36 M165 186 L205 146 M214 137 L315 36 M178 186 L325 39 M191 186 L330 47 M194 196 L330 60 M195 208 L330 73 M208 208 L330 86 M221 208 L330 99 M234 208 L330 112 M247 208 L339 116 M260 208 L352 116 M273 208 L365 116 M286 208 L378 116 M299 208 L391 116 M312 208 L404 116 M325 208 L417 116 M338 208 L430 116 M351 208 L443 116 M364 208 L456 116 M377 208 L469 116 M390 208 L482 116 M403 208 L495 116 M416 208 L508 116 M429 208 L521 116 M442 208 L534 116 M455 208 L547 116 M468 208 L560 116 M481 208 L573 116 M494 208 L584 118 M507 208 L590 125 M520 208 L590 138 M533 208 L590 151 M546 208 L596 158 M559 208 L609 158 M572 208 L622 158 M585 208 L635 158 M598 208 L648 158 M611 208 L661 158 M624 208 L674 158 M637 208 L687 158 M650 208 L700 158 M663 208 L710.5 160.5 M676 208 L716 168 M689 208 L716 181 M702 208 L716 194 M715 208 L716 207"/>
+<path class="open" fill="none" stroke="#629CF1" stroke-opacity="0.40" stroke-width="1" d="M58 162 L74 146 M58 184 L96 146 M78 186 L118 146 M214 50 L228 36 M100 186 L140 146 M214 72 L250 36 M122 186 L162 146 M214 94 L272 36 M144 186 L184 146 M214 116 L294 36 M166 186 L206 146 M214 138 L316 36 M188 186 L330 44 M194 202 L330 66 M210 208 L330 88 M232 208 L330 110 M254 208 L346 116 M276 208 L368 116 M298 208 L390 116 M320 208 L412 116 M342 208 L434 116 M364 208 L456 116 M386 208 L478 116 M408 208 L500 116 M430 208 L522 116 M452 208 L544 116 M474 208 L566 116 M496 208 L585 119 M518 208 L590 136 M540 208 L590 158 M562 208 L612 158 M584 208 L634 158 M606 208 L656 158 M628 208 L678 158 M650 208 L700 158 M672 208 L715 165 M694 208 L716 186"/>
+<rect x="214" y="64" width="116" height="22" fill="#EAF2FF" stroke="#083F88" stroke-width="1"/>
+<path fill="none" stroke="#083F88" stroke-width="1.5" stroke-linejoin="round" d="M58 186 L58 154 L66 146 L214 146 L214 44 L222 36 L322 36 L330 44 L330 116 L582 116 L590 124 L590 158 L708 158 L716 166 L716 208 L194 208 L194 186 Z"/>
+<path fill="none" stroke="#629CF1" stroke-width="1.25" stroke-dasharray="6 5" d="M40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 392 L40.3 397.2 L41.4 401.7 L43.1 405.5 L45.5 408.6 L48.6 411.1 L52.4 412.9 L56.8 414.1 L62 414.6 L174 417.4 L179.2 417.9 L183.6 419.1 L187.4 420.9 L190.5 423.4 L192.9 426.5 L194.6 430.3 L195.7 434.8 L196 440 L196 498 L196.3 503.2 L197.4 507.6 L199.1 511.4 L201.5 514.5 L204.6 516.9 L208.4 518.6 L212.8 519.7 L218 520 L326 520 L331.2 519.7 L335.6 518.6 L339.4 516.9 L342.5 514.5 L344.9 511.4 L346.6 507.6 L347.7 503.2 L348 498 L348 470 L348.3 464.8 L349.4 460.3 L351.1 456.5 L353.5 453.4 L356.6 450.9 L360.4 449.1 L364.8 448 L370 447.5 L590 442.4 L594.2 442 L597.9 441.1 L601 439.6 L603.5 437.6 L605.5 435 L606.9 431.9 L607.7 428.2 L608 424 L608 424 L608.3 419.8 L609.1 416.1 L610.5 412.9 L612.5 410.4 L615 408.3 L618.1 406.8 L621.8 405.8 L626 405.4 L710 402.7 L715.2 402.2 L719.6 401 L723.4 399.2 L726.5 396.7 L728.9 393.5 L730.6 389.7 L731.7 385.2 L732 380 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316"/>
+<path fill="#FFFFFF" d="M58 354 L58 386 L66 394 L214 394 L214 496 L222 504 L322 504 L330 496 L330 424 L582 424 L590 416 L590 382 L708 382 L716 374 L716 332 L194 332 L194 354 Z"/>
+<path class="fine" fill="none" stroke="#629CF1" stroke-opacity="0.40" stroke-width="1" d="M58 358 L62 354 M58 371 L75 354 M58 384 L88 354 M63.5 391.5 L101 354 M74 394 L114 354 M87 394 L127 354 M100 394 L140 354 M113 394 L153 354 M126 394 L166 354 M139 394 L179 354 M194 339 L201 332 M152 394 L192 354 M194 352 L214 332 M165 394 L227 332 M178 394 L240 332 M191 394 L253 332 M204 394 L266 332 M214 397 L279 332 M214 410 L292 332 M214 423 L305 332 M214 436 L318 332 M214 449 L331 332 M214 462 L344 332 M214 475 L357 332 M214 488 L370 332 M216.5 498.5 L383 332 M224 504 L396 332 M237 504 L409 332 M250 504 L422 332 M263 504 L330 437 M343 424 L435 332 M276 504 L330 450 M356 424 L448 332 M289 504 L330 463 M369 424 L461 332 M302 504 L330 476 M382 424 L474 332 M315 504 L330 489 M395 424 L487 332 M408 424 L500 332 M421 424 L513 332 M434 424 L526 332 M447 424 L539 332 M460 424 L552 332 M473 424 L565 332 M486 424 L578 332 M499 424 L591 332 M512 424 L604 332 M525 424 L617 332 M538 424 L630 332 M551 424 L590 385 M593 382 L643 332 M564 424 L590 398 M606 382 L656 332 M577 424 L590 411 M619 382 L669 332 M632 382 L682 332 M645 382 L695 332 M658 382 L708 332 M671 382 L716 337 M684 382 L716 350 M697 382 L716 363"/>
+<path class="open" fill="none" stroke="#629CF1" stroke-opacity="0.40" stroke-width="1" d="M58 360 L64 354 M58 382 L86 354 M68 394 L108 354 M90 394 L130 354 M112 394 L152 354 M134 394 L174 354 M194 334 L196 332 M156 394 L218 332 M178 394 L240 332 M200 394 L262 332 M214 402 L284 332 M214 424 L306 332 M214 446 L328 332 M214 468 L350 332 M214 490 L372 332 M222 504 L394 332 M244 504 L416 332 M266 504 L330 440 M346 424 L438 332 M288 504 L330 462 M368 424 L460 332 M310 504 L330 484 M390 424 L482 332 M412 424 L504 332 M434 424 L526 332 M456 424 L548 332 M478 424 L570 332 M500 424 L592 332 M522 424 L614 332 M544 424 L636 332 M566 424 L590 400 M608 382 L658 332 M630 382 L680 332 M652 382 L702 332 M674 382 L716 340 M696 382 L716 362"/>
+<rect x="214" y="454" width="116" height="22" fill="#EAF2FF" stroke="#083F88" stroke-width="1"/>
+<path fill="none" stroke="#083F88" stroke-width="1.5" stroke-linejoin="round" d="M58 354 L58 386 L66 394 L214 394 L214 496 L222 504 L322 504 L330 496 L330 424 L582 424 L590 416 L590 382 L708 382 L716 374 L716 332 L194 332 L194 354 Z"/>
+<path fill="none" stroke="#083F88" stroke-width="1.5" d="M58 186 L58 354 M194 186 L194 354 M716 208 L716 332"/>
+<path fill="none" stroke="#083F88" stroke-opacity="0.50" stroke-width="1" stroke-dasharray="28 6 5 6" d="M0 270 L772 270"/>
+          </svg>
+          <svg class="raw" viewBox="0 0 772 540" aria-hidden="true">
+<rect x="40" y="224" width="692" height="92" fill="url(#bore1)"/>
+<path fill="#C9DDFB" d="M40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 148 L40.3 142.8 L41.4 138.3 L43.1 134.5 L45.5 131.4 L48.6 128.9 L52.4 127.1 L56.8 125.9 L62 125.4 L174 122.6 L179.2 122.1 L183.6 120.9 L187.4 119.1 L190.5 116.6 L192.9 113.5 L194.6 109.7 L195.7 105.2 L196 100 L196 42 L196.3 36.8 L197.4 32.4 L199.1 28.6 L201.5 25.5 L204.6 23.1 L208.4 21.4 L212.8 20.3 L218 20 L326 20 L331.2 20.3 L335.6 21.4 L339.4 23.1 L342.5 25.5 L344.9 28.6 L346.6 32.4 L347.7 36.8 L348 42 L348 70 L348.3 75.2 L349.4 79.7 L351.1 83.5 L353.5 86.6 L356.6 89.1 L360.4 90.9 L364.8 92 L370 92.5 L590 97.6 L594.2 98 L597.9 98.9 L601 100.4 L603.5 102.4 L605.5 105 L606.9 108.1 L607.7 111.8 L608 116 L608 116 L608.3 120.2 L609.1 123.9 L610.5 127 L612.5 129.7 L615 131.7 L618.1 133.2 L621.8 134.2 L626 134.6 L710 137.3 L715.2 137.8 L719.6 139 L723.4 140.8 L726.5 143.3 L728.9 146.5 L730.6 150.3 L731.7 154.8 L732 160 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 Z"/>
+<path class="fine" fill="none" stroke="#629CF1" stroke-opacity="0.50" stroke-width="1" d="M40.7 141.3 L55.8 126.2 M40 155 L69.8 125.2 M40 168 L83.1 124.9 M40 181 L96.5 124.5 M40 194 L109.8 124.2 M196.3 37.7 L213.7 20.3 M40 207 L123.1 123.9 M196 51 L227 20 M40 220 L136.5 123.5 M196 64 L240 20 M49 224 L149.8 123.2 M196 77 L253 20 M62 224 L163.2 122.8 M196 90 L266 20 M75 224 L176.7 122.3 M195.8 103.2 L279 20 M88 224 L292 20 M101 224 L305 20 M114 224 L318 20 M127 224 L330.7 20.3 M140 224 L340.3 23.8 M153 224 L346 31 M166 224 L348 42 M179 224 L348 55 M192 224 L348 68 M205 224 L349.4 79.6 M218 224 L354.5 87.5 M231 224 L363.3 91.7 M244 224 L375.4 92.6 M257 224 L388.1 92.9 M270 224 L400.8 93.2 M283 224 L413.5 93.5 M296 224 L426.2 93.8 M309 224 L438.9 94.1 M322 224 L451.6 94.4 M335 224 L464.3 94.7 M348 224 L477 95 M361 224 L489.7 95.3 M374 224 L502.4 95.6 M387 224 L515.1 95.9 M400 224 L527.9 96.2 M413 224 L540.6 96.4 M426 224 L553.3 96.7 M439 224 L566 97 M452 224 L578.7 97.3 M465 224 L591.3 97.7 M478 224 L601.3 100.7 M491 224 L606.9 108.1 M504 224 L608.3 119.8 M517 224 L612 129 M530 224 L620.2 133.8 M543 224 L632.2 134.8 M556 224 L644.8 135.2 M569 224 L657.4 135.6 M582 224 L670 136 M595 224 L682.6 136.4 M608 224 L695.2 136.8 M621 224 L707.8 137.2 M634 224 L719.1 138.8 M647 224 L727 144 M660 224 L731.2 152.8 M673 224 L732 165 M686 224 L732 178 M699 224 L732 191 M712 224 L732 204 M725 224 L732 217"/>
+<path class="open" fill="none" stroke="#629CF1" stroke-opacity="0.50" stroke-width="1" d="M40 158 L72.8 125.2 M40 180 L95.4 124.6 M40 202 L118 124 M196 46 L222 20 M40 224 L140.6 123.4 M196 68 L244 20 M62 224 L163.2 122.8 M196 90 L266 20 M84 224 L288 20 M106 224 L310 20 M128 224 L331.6 20.4 M150 224 L345.1 28.9 M172 224 L348 48 M194 224 L348 70 M216 224 L353.4 86.6 M238 224 L369.5 92.5 M260 224 L391 93 M282 224 L412.5 93.5 M304 224 L434 94 M326 224 L455.5 94.5 M348 224 L477 95 M370 224 L498.5 95.5 M392 224 L520 96 M414 224 L541.5 96.5 M436 224 L563 97 M458 224 L584.5 97.5 M480 224 L602.5 101.5 M502 224 L608.1 117.9 M524 224 L615.9 132.1 M546 224 L635.1 134.9 M568 224 L656.4 135.6 M590 224 L677.8 136.3 M612 224 L699.1 136.9 M634 224 L719.1 138.8 M656 224 L730.3 149.7 M678 224 L732 170 M700 224 L732 192 M722 224 L732 214"/>
+<path fill="none" stroke="#3678D9" stroke-width="1.5" stroke-linejoin="round" d="M40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 224 L40 148 L40.3 142.8 L41.4 138.3 L43.1 134.5 L45.5 131.4 L48.6 128.9 L52.4 127.1 L56.8 125.9 L62 125.4 L174 122.6 L179.2 122.1 L183.6 120.9 L187.4 119.1 L190.5 116.6 L192.9 113.5 L194.6 109.7 L195.7 105.2 L196 100 L196 42 L196.3 36.8 L197.4 32.4 L199.1 28.6 L201.5 25.5 L204.6 23.1 L208.4 21.4 L212.8 20.3 L218 20 L326 20 L331.2 20.3 L335.6 21.4 L339.4 23.1 L342.5 25.5 L344.9 28.6 L346.6 32.4 L347.7 36.8 L348 42 L348 70 L348.3 75.2 L349.4 79.7 L351.1 83.5 L353.5 86.6 L356.6 89.1 L360.4 90.9 L364.8 92 L370 92.5 L590 97.6 L594.2 98 L597.9 98.9 L601 100.4 L603.5 102.4 L605.5 105 L606.9 108.1 L607.7 111.8 L608 116 L608 116 L608.3 120.2 L609.1 123.9 L610.5 127 L612.5 129.7 L615 131.7 L618.1 133.2 L621.8 134.2 L626 134.6 L710 137.3 L715.2 137.8 L719.6 139 L723.4 140.8 L726.5 143.3 L728.9 146.5 L730.6 150.3 L731.7 154.8 L732 160 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 L732 224 Z"/>
+<path fill="#C9DDFB" d="M40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 392 L40.3 397.2 L41.4 401.7 L43.1 405.5 L45.5 408.6 L48.6 411.1 L52.4 412.9 L56.8 414.1 L62 414.6 L174 417.4 L179.2 417.9 L183.6 419.1 L187.4 420.9 L190.5 423.4 L192.9 426.5 L194.6 430.3 L195.7 434.8 L196 440 L196 498 L196.3 503.2 L197.4 507.6 L199.1 511.4 L201.5 514.5 L204.6 516.9 L208.4 518.6 L212.8 519.7 L218 520 L326 520 L331.2 519.7 L335.6 518.6 L339.4 516.9 L342.5 514.5 L344.9 511.4 L346.6 507.6 L347.7 503.2 L348 498 L348 470 L348.3 464.8 L349.4 460.3 L351.1 456.5 L353.5 453.4 L356.6 450.9 L360.4 449.1 L364.8 448 L370 447.5 L590 442.4 L594.2 442 L597.9 441.1 L601 439.6 L603.5 437.6 L605.5 435 L606.9 431.9 L607.7 428.2 L608 424 L608 424 L608.3 419.8 L609.1 416.1 L610.5 412.9 L612.5 410.4 L615 408.3 L618.1 406.8 L621.8 405.8 L626 405.4 L710 402.7 L715.2 402.2 L719.6 401 L723.4 399.2 L726.5 396.7 L728.9 393.5 L730.6 389.7 L731.7 385.2 L732 380 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 Z"/>
+<path class="fine" fill="none" stroke="#629CF1" stroke-opacity="0.50" stroke-width="1" d="M40 324 L48 316 M40 337 L61 316 M40 350 L74 316 M40 363 L87 316 M40 376 L100 316 M40 389 L113 316 M41.2 400.8 L126 316 M46 409 L139 316 M54.5 413.5 L152 316 M66.3 414.7 L165 316 M79 415 L178 316 M91.7 415.3 L191 316 M104.3 415.6 L204 316 M117 416 L217 316 M129.7 416.3 L230 316 M142.4 416.6 L243 316 M155.1 416.9 L256 316 M167.7 417.3 L269 316 M179.9 418.1 L282 316 M188.9 422.1 L295 316 M194.3 429.7 L308 316 M196 441 L321 316 M196 454 L334 316 M196 467 L347 316 M196 480 L360 316 M196 493 L373 316 M196.8 505.2 L386 316 M201.1 513.9 L399 316 M209.2 518.8 L412 316 M221 520 L425 316 M234 520 L438 316 M247 520 L451 316 M260 520 L464 316 M273 520 L477 316 M286 520 L490 316 M299 520 L348 471 M371.5 447.5 L503 316 M312 520 L348 484 M384.9 447.1 L516 316 M325 520 L348 497 M398.2 446.8 L529 316 M411.5 446.5 L542 316 M424.8 446.2 L555 316 M438.1 445.9 L568 316 M451.4 445.6 L581 316 M464.7 445.3 L594 316 M478 445 L607 316 M491.3 444.7 L620 316 M504.6 444.4 L633 316 M517.9 444.1 L646 316 M531.2 443.8 L659 316 M544.5 443.5 L672 316 M557.8 443.2 L685 316 M571.1 442.9 L698 316 M584.5 442.5 L608.6 418.4 M620.9 406.1 L711 316 M599.8 440.2 L605.9 434.1 M634.9 405.1 L724 316 M648.3 404.7 L732 321 M661.7 404.3 L732 334 M675.2 403.8 L732 347 M688.6 403.4 L732 360 M702 403 L732 373 M716 402 L731.3 386.7"/>
+<path class="open" fill="none" stroke="#629CF1" stroke-opacity="0.50" stroke-width="1" d="M40 334 L58 316 M40 356 L80 316 M40 378 L102 316 M40.8 399.2 L124 316 M50.1 411.9 L146 316 M69.3 414.8 L168 316 M90.7 415.3 L190 316 M112.2 415.9 L212 316 M133.6 416.4 L234 316 M155.1 416.9 L256 316 M176.3 417.6 L278 316 M191.4 424.6 L300 316 M196 442 L322 316 M196 464 L344 316 M196 486 L366 316 M197.2 506.8 L388 316 M207.7 518.3 L410 316 M228 520 L432 316 M250 520 L454 316 M272 520 L476 316 M294 520 L348.3 465.7 M366.2 447.8 L498 316 M316 520 L348 488 M388.9 447.1 L520 316 M411.5 446.5 L542 316 M434 446 L564 316 M456.5 445.5 L586 316 M479 445 L608 316 M501.5 444.5 L630 316 M524.1 443.9 L652 316 M546.6 443.4 L674 316 M569.1 442.9 L696 316 M591.7 442.3 L607.9 426.1 M628.7 405.3 L718 316 M651.4 404.6 L732 324 M674.1 403.9 L732 346 M696.9 403.1 L732 368 M722.3 399.8 L729.2 392.8"/>
+<path fill="none" stroke="#3678D9" stroke-width="1.5" stroke-linejoin="round" d="M40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 316 L40 392 L40.3 397.2 L41.4 401.7 L43.1 405.5 L45.5 408.6 L48.6 411.1 L52.4 412.9 L56.8 414.1 L62 414.6 L174 417.4 L179.2 417.9 L183.6 419.1 L187.4 420.9 L190.5 423.4 L192.9 426.5 L194.6 430.3 L195.7 434.8 L196 440 L196 498 L196.3 503.2 L197.4 507.6 L199.1 511.4 L201.5 514.5 L204.6 516.9 L208.4 518.6 L212.8 519.7 L218 520 L326 520 L331.2 519.7 L335.6 518.6 L339.4 516.9 L342.5 514.5 L344.9 511.4 L346.6 507.6 L347.7 503.2 L348 498 L348 470 L348.3 464.8 L349.4 460.3 L351.1 456.5 L353.5 453.4 L356.6 450.9 L360.4 449.1 L364.8 448 L370 447.5 L590 442.4 L594.2 442 L597.9 441.1 L601 439.6 L603.5 437.6 L605.5 435 L606.9 431.9 L607.7 428.2 L608 424 L608 424 L608.3 419.8 L609.1 416.1 L610.5 412.9 L612.5 410.4 L615 408.3 L618.1 406.8 L621.8 405.8 L626 405.4 L710 402.7 L715.2 402.2 L719.6 401 L723.4 399.2 L726.5 396.7 L728.9 393.5 L730.6 389.7 L731.7 385.2 L732 380 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 L732 316 Z"/>
+<path fill="none" stroke="#3678D9" stroke-width="1.5" d="M40 224 L40 316 M732 224 L732 316"/>
+<path fill="none" stroke="#083F88" stroke-opacity="0.50" stroke-width="1" stroke-dasharray="28 6 5 6" d="M0 270 L772 270"/>
+          </svg>
+          <div class="line"></div>
+          <div class="allowance"><svg viewBox="0 0 772 540" aria-hidden="true"><path d="M494 105 L528 53 H540" fill="none" stroke="#083F88"/></svg><span class="small">Přídavek na obrábění</span></div>
+        </div>
+      </div>
+      <div class="texts">
+        <div class="text a" data-at="below">
+          <h3 class="heading">Doručíme polotovar</h3>
+          <p class="strong">Přímo do&nbsp;vašeho areálu.</p>
+          <p>Hrubovaný kus si dokončíte na&nbsp;vlastních&nbsp;strojích.</p>
+        </div>
+        <div class="text b" data-at="below">
+          <h3 class="heading">nebo hotový&nbsp;díl</h3>
+          <p class="strong">Přímo do&nbsp;vašeho areálu.</p>
+          <p>Zajistíme i&nbsp;obrobení a&nbsp;díly dostanete připravené do&nbsp;výroby.</p>
+        </div>
+      </div>
+    </div>
+    <div class="indicator" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<section class="why" id="vyhody"><div class="wrap">
+  <h2 class="sr">Proč s námi</h2>
+  <div class="overlap">
+    <div class="side europe">
+      <img src="assets/europe.svg" width="419" height="330" alt="">
+      <div>
+        <h3 class="label">Evropská slévárna</h3>
+        <ul><li class="strong"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><span class="sr">Plus:</span>Normy a&nbsp;kvalita</li><li><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg><span class="sr">Minus:</span>Vysoká cena</li></ul>
+      </div>
+    </div>
+    <div class="side asia">
+      <img src="assets/asia.svg" width="364" height="330" alt="">
+      <div>
+        <h3 class="label">Přímý nákup v&nbsp;Asii</h3>
+        <ul><li class="strong"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><span class="sr">Plus:</span>Nízká cena</li><li><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg><span class="sr">Minus:</span>Riziko s&nbsp;dodavateli, kvalitou a&nbsp;dopravou</li></ul>
+      </div>
+    </div>
+    <div class="us">
+      <div class="logo"><svg viewBox="21.88 21.88 258.15 83.2" role="img" aria-label="AM Parts"><path class="grey" d="M56.56,83.22c.19-.57.25-1.21.25-1.71v-4.27c-5.53-.12-10.81,1.08-10.81,5.79,0,3.06,1.97,4.46,4.45,4.46C53.57,87.49,55.86,85.45,56.56,83.22ZM21.88,43.75v48.63h22.16c-3.75-1.44-5.81-4.92-5.81-8.52,0-7.83,6.94-11.77,18.39-11.71v-.5c0-2.04-.83-5.41-6.3-5.41-3.05,0-6.23.95-8.33,2.29l-1.53-5.09c2.29-1.4,6.3-2.74,11.2-2.74,9.92,0,12.79,6.3,12.79,13.04v11.2c0,2.8.12,5.54.44,7.44h5.63v-48.63H21.88ZM57.13,88.95c-1.18,1.49-2.87,2.71-4.93,3.43h5.63l-.51-3.43H57.13Z"/><path class="blue" d="M109.02,67.06c-2.67,0-4.64,1.91-5.47,4.14-.19.76-.38,1.72-.38,2.61v18.57h11.39v-17.11C114.56,70.12,112.78,67.06,109.02,67.06ZM70.52,21.87v70.51h5.99v-21.75c0-3.57-.06-6.56-.25-9.23h6.74l.32,4.58h.19c1.53-2.42,4.33-5.28,9.54-5.28,4.08,0,7.26,2.29,8.59,5.73h.13c1.08-1.72,2.35-2.99,3.82-3.88,1.72-1.21,3.69-1.85,6.23-1.85,2.68,0,5.36.96,7.33,3.25V21.87H70.52ZM90.19,67.06c-2.93,0-4.9,2.29-5.6,4.46-.32.76-.44,1.65-.44,2.54v18.32h11.39v-17.94C95.54,70.12,93.82,67.06,90.19,67.06Z"/><g><path class="grey" d="M143.57,71.68c0-4.08-.13-7.4-.25-10.33h6.89l.38,4.78h.13c2.29-3.51,5.93-5.48,10.65-5.48,7.15,0,13.08,6.12,13.08,15.82,0,11.23-7.08,16.65-14.16,16.65-3.9,0-7.15-1.66-8.74-4.15h-.13v16.08h-7.85V71.68ZM151.42,79.4c0,.77.06,1.47.25,2.17.77,3.19,3.58,5.49,6.89,5.49,4.98,0,7.91-4.15,7.91-10.27,0-5.49-2.67-9.95-7.72-9.95-3.25,0-6.25,2.36-7.01,5.8-.19.64-.32,1.34-.32,1.98V79.4Z"/><path class="grey" d="M198.37,92.42l-.51-3.45h-.19c-1.91,2.43-5.17,4.15-9.19,4.15-6.25,0-9.76-4.53-9.76-9.25,0-7.85,6.96-11.8,18.44-11.74v-.51c0-2.04-.83-5.42-6.32-5.42-3.06,0-6.25.95-8.35,2.29l-1.53-5.1c2.29-1.4,6.31-2.74,11.22-2.74,9.96,0,12.83,6.31,12.83,13.08v11.22c0,2.81.12,5.55.44,7.47H198.37ZM197.35,77.23c-5.55-.12-10.84,1.09-10.84,5.81,0,3.06,1.97,4.47,4.46,4.47,3.13,0,5.42-2.05,6.13-4.28.19-.57.25-1.21.25-1.72V77.23Z"/><path class="grey" d="M213.3,71.36c0-4.21-.07-7.2-.26-10.01h6.83l.26,5.93h.25c1.53-4.4,5.17-6.63,8.49-6.63.76,0,1.21.06,1.84.19v7.4c-.63-.13-1.33-.26-2.29-.26-3.77,0-6.32,2.43-7.02,5.94-.13.7-.25,1.53-.25,2.42v16.08h-7.85V71.36Z"/><path class="grey" d="M246.47,52.48v8.87h7.47v5.87h-7.47v13.71c0,3.77,1.02,5.75,4.02,5.75,1.34,0,2.36-.2,3.06-.39l.13,6c-1.15.45-3.19.77-5.68.77-2.87,0-5.29-.96-6.76-2.56-1.66-1.78-2.42-4.59-2.42-8.67v-14.61h-4.47v-5.87h4.47v-7.02L246.47,52.48Z"/><path class="grey" d="M259.49,85.21c1.78,1.08,5.16,2.23,7.97,2.23,3.44,0,4.98-1.4,4.98-3.44s-1.28-3.19-5.11-4.53c-6.06-2.11-8.61-5.43-8.55-9.06,0-5.49,4.53-9.76,11.74-9.76,3.45,0,6.45.89,8.23,1.85l-1.53,5.55c-1.34-.77-3.83-1.79-6.57-1.79s-4.34,1.34-4.34,3.25,1.47,2.94,5.42,4.34c5.62,2.04,8.23,4.92,8.3,9.51,0,5.61-4.4,9.7-12.63,9.7-3.77,0-7.15-.9-9.45-2.17L259.49,85.21Z"/></g></svg></div>
+      <h3 class="heading">Úspora</h3>
+      <p>až 80&nbsp;% oproti evropským výrobcům</p>
+      <h3 class="heading">EU kvalita</h3>
+      <p>zajištěná normami a&nbsp;kontrolou</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="quality" id="kvalita"><div class="wrap">
+  <h2 class="heading">Za kvalitu ručíme my,<br>ne slévárna v&nbsp;Asii</h2>
+  <div class="columns">
+    <div><h3 class="title">Oprava, nebo nový díl</h3><p>Vadný díl opravíme. Když to nejde, pošleme nový. Reklamaci řešíte přímo s&nbsp;námi.</p></div>
+    <div><h3 class="title">Kvalitu hlídáme předem</h3><p>Vybíráme jen dodavatele, kteří zvládnou kvalitu požadovanou v&nbsp;Evropě.</p></div>
+  </div>
+</div></section>
+
+<section class="enquiry" id="poptavka"><div class="wrap">
+  <div class="enquiry-heading">
+    <h2 class="heading">Zjistěte cenu svého dílu. Nezávazně.</h2>
+    <p>Za nabídkou stojí 20 let zkušeností s&nbsp;dovozem z&nbsp;Asie.</p>
+  </div>
+  <div class="enquiry-grid">
+    <form class="panel form" novalidate>
+      <div class="files-group field">
+        <label class="label" for="dil">Jaký díl potřebujete?</label>
+        <textarea id="dil" name="dil" required aria-describedby="dil-chyba" placeholder="Např. skříň čerpadla z&nbsp;litiny, asi 12&nbsp;kg, 200&nbsp;kusů dvakrát ročně"></textarea>
+        <p class="small error" id="dil-chyba" role="alert" hidden></p>
+        <ul class="files"></ul>
+        <label class="drop label"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M706.92-334.23q0 97.46-67.81 165.84Q571.31-100 474.23-100q-97.46 0-165.46-68.39-68-68.38-68-165.84v-359.62q0-69.23 48.08-117.69Q336.92-860 406.15-860q69.23 0 117.31 48.46t48.08 117.69v340.39q0 40.61-28.35 69.34-28.34 28.73-68.96 28.73-40.61 0-69.34-28.53-28.73-28.54-28.73-69.54v-351.15h59.99v351.15q0 16.08 10.81 27.08t26.89 11q16.07 0 26.88-11 10.81-11 10.81-27.08v-340.77q-.62-44.31-30.85-75.04Q450.46-800 406.15-800q-44.3 0-74.84 30.92-30.54 30.93-30.54 75.23v359.62q-.62 72.54 50.15 123.38Q401.69-160 474.23-160q71.54 0 121.5-50.85 49.96-50.84 51.19-123.38v-370.38h60v370.38Z"/></svg>Přidat fotku, náčrt nebo výkres (nepovinné)<input class="sr" type="file" multiple></label>
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label class="label" for="kontakt">E-mail nebo telefon</label>
+          <input id="kontakt" name="kontakt" type="text" required aria-describedby="kontakt-chyba" autocomplete="email" spellcheck="false">
+          <p class="small error" id="kontakt-chyba" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label class="label" for="jmeno">Jméno a&nbsp;firma</label>
+          <input id="jmeno" name="jmeno" type="text" placeholder="Nepovinné" autocomplete="name">
+        </div>
+      </div>
+      <div>
+        <button class="btn" type="submit">Získat cenovou nabídku</button>
+        <p class="small note">Ozveme se do [doplnit]. Údaje použijeme jen k&nbsp;vyřízení poptávky.</p>
+      </div>
+    </form>
+    <div class="panel sent" tabindex="-1" hidden>
+      <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m422.46-323.69 255.85-255.85L650-607.85 422.46-380.31l-114-114L280.15-466l142.31 142.31ZM480.13-120q-74.67 0-140.41-28.34-65.73-28.34-114.36-76.92-48.63-48.58-76.99-114.26Q120-405.19 120-479.87q0-74.67 28.34-140.41 28.34-65.73 76.92-114.36 48.58-48.63 114.26-76.99Q405.19-840 479.87-840q74.67 0 140.41 28.34 65.73 28.34 114.36 76.92 48.63 48.58 76.99 114.26Q840-554.81 840-480.13q0 74.67-28.34 140.41-28.34 65.73-76.92 114.36-48.58 48.63-114.26 76.99Q554.81-120 480.13-120Zm-.13-40q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+      <h2 class="title">Poptávku máme</h2>
+      <p class="reply"></p>
+      <p class="fix"></p>
+    </div>
+    <div class="person">
+      <div class="portrait small">Foto</div>
+      <p class="strong">Pavel Vaculík</p>
+      <p>[doplnit telefon]</p>
+      <p>[doplnit e-mail]</p>
+    </div>
+  </div>
+  <template id="soubor"><li class="file"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m438-262.69 212.15-212.16-43.38-43.38-169.39 169.38-84.76-84.76-42.77 42.76L438-262.69ZM180-100v-760h390l210 210v550H180Zm360-520v-180H240v640h480v-460H540ZM240-800v180-180 640-640Z"/></svg><span class="label name"></span><span class="small"></span><button type="button"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M256-213.85 213.85-256l224-224-224-224L256-746.15l224 224 224-224L746.15-704l-224 224 224 224L704-213.85l-224-224-224 224Z"/></svg></button></li></template>
+</div></section>
+
+<section class="faq" id="otazky"><div class="wrap">
+  <h2 class="heading">Rádi vám nejdříve vše objasníme</h2>
+  <div class="list">
+    <details open>
+      <summary class="title">Musím hned poslat přesný výkres?<svg class="plus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><svg class="minus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg></summary>
+      <p>Ne. Pro první odhad stačí obrys, hmotnost nebo vzorek.</p>
+    </details>
+    <details>
+      <summary class="title">Jak dlouho trvá dodání?<svg class="plus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><svg class="minus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg></summary>
+      <p>První zakázka [doplnit], opakovaná [doplnit]. První trvá déle, protože se vyrábí model.</p>
+    </details>
+    <details>
+      <summary class="title">Musím zaplatit všechno předem?<svg class="plus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><svg class="minus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg></summary>
+      <p>Ne. Platební podmínky domluvíme individuálně.</p>
+    </details>
+    <details>
+      <summary class="title">Komu patří model?<svg class="plus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><svg class="minus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg></summary>
+      <p>Vám. Jeho cenu uvidíte v&nbsp;nabídce. Do jiné slévárny ho ale většinou přenést nejde.</p>
+    </details>
+    <details>
+      <summary class="title">Co když je díl vadný?<svg class="plus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><svg class="minus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg></summary>
+      <p>Opravíme ho. Když to nejde, pošleme nový.</p>
+    </details>
+    <details>
+      <summary class="title">Jaké certifikáty k&nbsp;dílům dostanu?<svg class="plus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><svg class="minus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg></summary>
+      <p>[doplnit]</p>
+    </details>
+    <details>
+      <summary class="title">Jak velké díly dovezete?<svg class="plus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z"/></svg><svg class="minus" viewBox="0 -960 960 960" aria-hidden="true"><path d="M220-450v-60h520v60H220Z"/></svg></summary>
+      <p>Takové, které se vejdou do 40stopého kontejneru. Malé a&nbsp;lehké díly můžeme poslat i&nbsp;letecky.</p>
+    </details>
+  </div>
+</div></section>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <a class="logo" href="#uvod" aria-label="AM Parts, na začátek stránky"><svg viewBox="21.88 21.88 258.15 83.2" aria-hidden="true"><path class="grey" d="M56.56,83.22c.19-.57.25-1.21.25-1.71v-4.27c-5.53-.12-10.81,1.08-10.81,5.79,0,3.06,1.97,4.46,4.45,4.46C53.57,87.49,55.86,85.45,56.56,83.22ZM21.88,43.75v48.63h22.16c-3.75-1.44-5.81-4.92-5.81-8.52,0-7.83,6.94-11.77,18.39-11.71v-.5c0-2.04-.83-5.41-6.3-5.41-3.05,0-6.23.95-8.33,2.29l-1.53-5.09c2.29-1.4,6.3-2.74,11.2-2.74,9.92,0,12.79,6.3,12.79,13.04v11.2c0,2.8.12,5.54.44,7.44h5.63v-48.63H21.88ZM57.13,88.95c-1.18,1.49-2.87,2.71-4.93,3.43h5.63l-.51-3.43H57.13Z"/><path class="blue" d="M109.02,67.06c-2.67,0-4.64,1.91-5.47,4.14-.19.76-.38,1.72-.38,2.61v18.57h11.39v-17.11C114.56,70.12,112.78,67.06,109.02,67.06ZM70.52,21.87v70.51h5.99v-21.75c0-3.57-.06-6.56-.25-9.23h6.74l.32,4.58h.19c1.53-2.42,4.33-5.28,9.54-5.28,4.08,0,7.26,2.29,8.59,5.73h.13c1.08-1.72,2.35-2.99,3.82-3.88,1.72-1.21,3.69-1.85,6.23-1.85,2.68,0,5.36.96,7.33,3.25V21.87H70.52ZM90.19,67.06c-2.93,0-4.9,2.29-5.6,4.46-.32.76-.44,1.65-.44,2.54v18.32h11.39v-17.94C95.54,70.12,93.82,67.06,90.19,67.06Z"/><g><path class="grey" d="M143.57,71.68c0-4.08-.13-7.4-.25-10.33h6.89l.38,4.78h.13c2.29-3.51,5.93-5.48,10.65-5.48,7.15,0,13.08,6.12,13.08,15.82,0,11.23-7.08,16.65-14.16,16.65-3.9,0-7.15-1.66-8.74-4.15h-.13v16.08h-7.85V71.68ZM151.42,79.4c0,.77.06,1.47.25,2.17.77,3.19,3.58,5.49,6.89,5.49,4.98,0,7.91-4.15,7.91-10.27,0-5.49-2.67-9.95-7.72-9.95-3.25,0-6.25,2.36-7.01,5.8-.19.64-.32,1.34-.32,1.98V79.4Z"/><path class="grey" d="M198.37,92.42l-.51-3.45h-.19c-1.91,2.43-5.17,4.15-9.19,4.15-6.25,0-9.76-4.53-9.76-9.25,0-7.85,6.96-11.8,18.44-11.74v-.51c0-2.04-.83-5.42-6.32-5.42-3.06,0-6.25.95-8.35,2.29l-1.53-5.1c2.29-1.4,6.31-2.74,11.22-2.74,9.96,0,12.83,6.31,12.83,13.08v11.22c0,2.81.12,5.55.44,7.47H198.37ZM197.35,77.23c-5.55-.12-10.84,1.09-10.84,5.81,0,3.06,1.97,4.47,4.46,4.47,3.13,0,5.42-2.05,6.13-4.28.19-.57.25-1.21.25-1.72V77.23Z"/><path class="grey" d="M213.3,71.36c0-4.21-.07-7.2-.26-10.01h6.83l.26,5.93h.25c1.53-4.4,5.17-6.63,8.49-6.63.76,0,1.21.06,1.84.19v7.4c-.63-.13-1.33-.26-2.29-.26-3.77,0-6.32,2.43-7.02,5.94-.13.7-.25,1.53-.25,2.42v16.08h-7.85V71.36Z"/><path class="grey" d="M246.47,52.48v8.87h7.47v5.87h-7.47v13.71c0,3.77,1.02,5.75,4.02,5.75,1.34,0,2.36-.2,3.06-.39l.13,6c-1.15.45-3.19.77-5.68.77-2.87,0-5.29-.96-6.76-2.56-1.66-1.78-2.42-4.59-2.42-8.67v-14.61h-4.47v-5.87h4.47v-7.02L246.47,52.48Z"/><path class="grey" d="M259.49,85.21c1.78,1.08,5.16,2.23,7.97,2.23,3.44,0,4.98-1.4,4.98-3.44s-1.28-3.19-5.11-4.53c-6.06-2.11-8.61-5.43-8.55-9.06,0-5.49,4.53-9.76,11.74-9.76,3.45,0,6.45.89,8.23,1.85l-1.53,5.55c-1.34-.77-3.83-1.79-6.57-1.79s-4.34,1.34-4.34,3.25,1.47,2.94,5.42,4.34c5.62,2.04,8.23,4.92,8.3,9.51,0,5.61-4.4,9.7-12.63,9.7-3.77,0-7.15-.9-9.45-2.17L259.49,85.21Z"/></g></svg></a>
+  <div class="column"><p class="strong">Kontakt</p><p>[doplnit telefon]</p><p>[doplnit e-mail]</p></div>
+  <div class="column"><p class="strong">AM Finance a.s.</p><p>AZ Tower, Pražákova 1008/69</p><p>639&nbsp;00&nbsp;Brno</p><p>IČO [doplnit]</p><p><a href="#ochrana-udaju">Ochrana osobních údajů</a></p></div>
+  <!-- The licence of the 3D model requires the author to be credited. Opens on hover, or on click and tap (main.js). -->
+  <div class="small credit">
+    <button type="button" aria-expanded="false" aria-controls="autor-modelu">3D model credit</button>
+    <div class="credit-full" id="autor-modelu"><p>3D model: <a href="https://sketchfab.com/3d-models/casted-hard-surface-industrial-part-edb8b23859e84e87bc7beb365f0f12e0">Casted Hard Surface Industrial Part</a>, Bayomy, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, upravený povrch</p></div>
+  </div>
+</div></footer>
+
+<script src="main.js"></script>
+<script src="part3d.js"></script>
+</body>
+</html>

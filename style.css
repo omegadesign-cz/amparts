@@ -1,0 +1,361 @@
+/* AM Parts, page prototype. Desktop from 1024 px, phones up to 767 px (end of the file); tablets show the desktop page scaled, see index.html. Tokens: _specs/design-system.md */
+@font-face { font-family: "Open Sans"; font-weight: 400; font-display: swap; src: url(assets/open-sans-400-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+@font-face { font-family: "Open Sans"; font-weight: 400; font-display: swap; src: url(assets/open-sans-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Open Sans"; font-weight: 600; font-display: swap; src: url(assets/open-sans-600-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4; }
+@font-face { font-family: "Open Sans"; font-weight: 600; font-display: swap; src: url(assets/open-sans-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --brand-100: #E0ECFF; --brand-200: #C3DBFF; --brand-700: #083F88; --brand-800: #04316D; --brand-900: #022455; --brand-950: #02193C;
+  --color-brand: var(--brand-700); --color-brand-hover: var(--brand-900); --color-on-brand-hover: var(--brand-100);
+  --color-text: #0F1B2D; --color-text-muted: #5A6575; --color-on-brand: #FFFFFF;
+  --color-surface: #FFFFFF; --color-line: #E3E8EF; --color-field-line: #76839A; --color-error: #B3261E;
+  --color-logo-blue: #14387F; --color-logo-grey: #868686;
+  --hero-glow: #015093;
+  --section-pad: 120px; --page-pad: 80px; --header: 80px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; interpolate-size: allow-keywords; }
+body { min-width: 1024px; font: 400 1.125rem/1.5 "Open Sans", sans-serif; color: var(--color-text); background: var(--color-surface); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; padding: 0; }
+svg { display: block; fill: currentColor; }
+section, footer { scroll-margin-top: var(--header); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Phone parts, shown at the end of the file. */
+.menu-button, .menu:not([open]), .narrow, .open { display: none; }
+.keep, .nowrap { white-space: nowrap; }
+.wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--page-pad); }
+
+.heading { font-size: 2.5rem; line-height: 1.2; letter-spacing: -.015em; font-weight: 600; color: var(--color-brand); }
+.title { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.01em; font-weight: 600; }
+.label { font-size: 1rem; line-height: 1.25; font-weight: 600; }
+.small { font-size: .875rem; line-height: 1.43; }
+.strong { font-weight: 600; }
+
+.btn { display: inline-block; padding: 14px 24px; border: 0; font: 600 1rem/1.25 "Open Sans", sans-serif; text-align: center; white-space: nowrap; cursor: pointer; background: var(--color-brand); color: var(--color-on-brand); transition: background .3s, color .3s; }
+.btn:hover { background: var(--color-brand-hover); }
+.btn.inverse { background: var(--color-on-brand); color: var(--color-brand); }
+.btn.inverse:hover { background: var(--color-on-brand-hover); }
+.btn:focus-visible { outline-color: var(--color-brand); }
+.btn.inverse:focus-visible { outline-color: var(--color-on-brand); }
+
+/* Header: transparent and inverted at the top of the page, white (class "scrolled") after the first scroll. */
+.header { position: fixed; inset: 0 0 auto; z-index: 10; min-width: 1024px; color: var(--color-on-brand); transition: background .3s, box-shadow .3s, color .3s; }
+.header .wrap { height: var(--header); display: flex; align-items: center; justify-content: space-between; }
+.header .logo { margin-bottom: -6.1px; }
+.header .logo svg { width: 132px; height: 42.54px; }
+.header .logo path { transition: fill .3s; }
+.header nav { display: flex; align-items: center; gap: 40px; }
+.header nav a:not(.btn) { transition: color .3s; }
+.header nav a:not(.btn):hover { color: var(--brand-100); }
+.header.scrolled { background: var(--color-surface); box-shadow: inset 0 -1px var(--color-line); color: var(--color-text-muted); }
+.header.scrolled .grey { fill: var(--color-logo-grey); }
+.header.scrolled .blue { fill: var(--color-logo-blue); }
+.header.scrolled nav a:not(.btn):hover { color: var(--color-brand); }
+.header.scrolled .btn { background: var(--color-brand); color: var(--color-on-brand); }
+.header.scrolled .btn:hover { background: var(--color-brand-hover); }
+.header.scrolled .btn:focus-visible { outline-color: var(--color-brand); }
+
+/* Hero: 85 % of the window, within limits for very low and very tall ones. */
+.hero {
+  min-height: clamp(640px, 85vh, 960px); min-height: clamp(640px, 85svh, 960px);
+  display: flex; flex-direction: column; position: relative; overflow: hidden; color: var(--color-on-brand);
+  background:
+    radial-gradient(46% 62% at 76% 44%, rgba(25, 88, 177, .5), rgba(25, 88, 177, 0) 100%),
+    linear-gradient(180deg, var(--brand-950) 0%, var(--brand-900) 42%, var(--hero-glow) 86%, var(--brand-900) 100%);
+}
+.hero-main { position: relative; flex: 1; padding-top: var(--header); display: flex; align-items: center; }
+.hero-copy { position: relative; z-index: 1; width: min(660px, 52%); pointer-events: none; }
+.hero-copy a { pointer-events: auto; }
+.hero h1 { font-size: 3.5rem; line-height: 1.1; letter-spacing: -.02em; font-weight: 600; }
+.hero-copy p { margin: 24px 0 40px; }
+/* The stage is larger than the part, so it is never cut off while turning. */
+.part3d { position: absolute; top: -20px; bottom: -100px; right: max(0px, calc(50% - 720px)); width: min(56%, 820px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.part3d.dragging { cursor: grabbing; }
+.part3d canvas, .part3d img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.part3d img { object-fit: contain; pointer-events: none; }
+.part3d canvas { opacity: 0; transition: opacity .5s; }
+.part3d.ready canvas { opacity: 1; }
+.part3d.ready img { visibility: hidden; transition: visibility 0s .5s; } /* stays until the 3D part has faded in over it */
+.proof { position: relative; padding-top: 32px; padding-bottom: 32px; display: flex; justify-content: space-between; gap: 24px; font-weight: 600; pointer-events: none; }
+.proof li { display: flex; align-items: center; gap: 16px; }
+.proof svg { flex: none; width: 40px; height: 40px; margin: -2px -5px; }
+.proof li:nth-child(2) svg { margin-left: -8px; margin-right: -8px; }
+.proof li:nth-child(3) svg { margin-left: -11px; margin-right: -11px; }
+@media (max-width: 1200px) { .hero h1 { font-size: 2.75rem; text-wrap: balance; } }
+
+/* Range */
+.range { padding: var(--section-pad) 0; }
+.cards { margin-top: 56px; height: 580px; display: grid; grid-template: 1fr 1fr / minmax(0, 1fr) 400px; gap: 8px; color: var(--color-on-brand); }
+.card { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 32px; background: var(--shade), var(--photo) center / cover; }
+.card:first-child { grid-row: 1 / 3; padding: 40px; }
+.card .heading { color: inherit; }
+.card p { max-width: 440px; }
+.castings { --photo: url(assets/castings.webp); --shade: linear-gradient(#02245500 35%, #022455E6); }
+.forgings { --photo: url(assets/forgings.webp); --shade: linear-gradient(#02245500 20%, #022455E6 68%, #022455F5); }
+.components { --photo: url(assets/components.webp); --shade: linear-gradient(#02245500 8%, #022455E0 52%, #022455F5); }
+
+/* Semi-finished or finished part. JS sets --p (moves the line), --q (shifts the part), --s (scroll indicator), 0 to 1. */
+.choice { --p: .5; --q: 0; --s: 0; --col: 380px; --gap: 48px; }
+.track { position: relative; width: 100%; max-width: 1280px; margin: auto; }
+.text .heading { margin-bottom: 16px; }
+.text p + p { margin-top: 8px; }
+.stage { position: relative; aspect-ratio: 772 / 540; --x: calc((10 + var(--p) * 752) / 772 * 100%); }
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #000; }
+.stage svg * { vector-effect: non-scaling-stroke; }
+.finished { clip-path: inset(-20% calc(100% - var(--x)) -20% -20%); }
+.raw { clip-path: inset(-20% -20% -20% var(--x)); }
+.line { position: absolute; top: -12%; bottom: -12%; left: var(--x); width: 1.5px; margin-left: -.75px; background: var(--color-brand); opacity: var(--line, 1); }
+.allowance { opacity: var(--label, 0); }
+.allowance span { position: absolute; left: 71%; top: 9.8%; transform: translateY(-50%); white-space: nowrap; color: var(--color-brand); }
+.indicator { position: absolute; right: 40px; top: 50%; width: 2px; height: 120px; margin-top: -60px; background: var(--brand-200); }
+.indicator i { display: block; height: 40px; background: var(--color-brand); transform: translateY(calc(var(--s) * 80px)); }
+
+/* Scroll version: the content stays pinned while the page scrolls. */
+.moving { height: 320vh; }
+.moving .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; align-items: center; padding: 0 80px; }
+.moving .track { height: 100%; }
+.moving .text { position: absolute; top: 50%; width: var(--col); transform: translateY(-50%); }
+.moving .a { left: 0; }
+.moving .b { right: 0; }
+.moving .stage-wrap { position: absolute; inset: 0 0 0 calc(var(--col) + var(--gap)); display: grid; place-items: center; transform: translateX(calc(var(--q) * -1 * (var(--col) + var(--gap)))); will-change: transform; }
+/* The second limit keeps the moving line (124 % of the drawing) clear of the 80 px header. */
+.moving .stage { width: min(100%, 72vh * 772 / 540, (100vh - 160px) / 1.24 * 772 / 540); }
+@media (max-width: 1200px) { .choice { --col: 320px; --gap: 32px; } .choice .heading { font-size: 2rem; } }
+
+/* Masked text: JS wraps every rendered line in .mask > span. The block has data-at="below", "in" or "above".
+   --in-time, --in-step, --out-time and --out-step are the values to tune; --i is the number of the line. */
+.choice { --in-time: .8s; --in-step: .09s; --out-time: .4s; --out-step: .04s; }
+.mask { display: block; overflow: hidden; margin: -.14em 0; padding: .14em 0; }
+.mask > span { display: block; white-space: nowrap; transition: transform var(--out-time) cubic-bezier(.6, 0, .8, .3) calc(var(--i) * var(--out-step)); }
+.text[data-at="below"] .mask > span { transform: translateY(130%); }
+.text[data-at="above"] .mask > span { transform: translateY(-130%); }
+.text[data-at="in"] .mask > span { transform: none; transition: transform var(--in-time) cubic-bezier(.16, 1, .3, 1) calc(var(--i) * var(--in-step)); }
+
+/* Still version: without JS, with reduced motion, and on very low screens. Each half of the part stands above its own text. */
+.still .pin { padding: 120px 80px; }
+.still .stage { width: 100%; max-width: 760px; margin: 0 auto 88px; }
+.still .raw { clip-path: inset(-20% calc(100% - var(--x)) -20% -20%); }
+.still .finished { clip-path: inset(-20% -20% -20% var(--x)); }
+.still .texts { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; max-width: 960px; margin: auto; }
+.still .indicator, .still .allowance { display: none; }
+
+/* Why us: two overlapping rectangles, the right one 56 px lower */
+.why { padding: var(--section-pad) 0; }
+.overlap { height: 664px; display: grid; grid-template: 56px 1fr 56px / repeat(3, minmax(0, 1fr)); }
+.overlap::before, .overlap::after { content: ""; background: var(--brand-100); }
+.overlap::before { grid-area: 1 / 1 / 3 / 3; }
+.overlap::after { grid-area: 2 / 2 / 4 / 4; }
+.side { z-index: 1; padding: 24px 0 16px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.europe { grid-area: 1 / 1 / 3 / 2; }
+.asia { grid-area: 2 / 3 / 4 / 4; }
+.side img { display: block; flex: none; max-width: none; height: 330px; }
+.asia img { align-self: flex-end; }
+.side div { height: 208px; padding: 0 16px 0 40px; }
+.side .label { color: var(--color-text-muted); }
+.side li { display: flex; gap: 8px; margin-top: 16px; min-height: 30px; }
+.side li svg { flex: none; width: 30px; height: 30px; color: var(--color-text-muted); }
+.side li.strong svg { color: var(--color-brand); }
+.us { grid-area: 2 / 2 / 3 / 3; z-index: 1; padding: 24px 24px 40px; display: flex; flex-direction: column; background: var(--color-brand); color: var(--color-on-brand); text-align: center; }
+.us .logo { flex: 1; display: grid; place-content: center; }
+.us .logo svg { width: 184px; height: 59.3px; margin-bottom: -8.5px; }
+.us .heading { color: inherit; margin-bottom: 8px; }
+.us p + .heading { margin-top: 32px; }
+
+/* Quality */
+.quality { padding: var(--section-pad) 0; }
+.quality .columns { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+.quality .title { margin-bottom: 8px; }
+
+/* Enquiry */
+.enquiry { position: relative; overflow: hidden; padding: var(--section-pad) 0; color: var(--color-on-brand); }
+.enquiry::before { content: ""; position: absolute; inset: 0; transform: scale(1.12); background: url(assets/cast-parts-background.webp) center / cover; }
+.enquiry::after { content: ""; position: absolute; inset: 0; background: radial-gradient(55% 55% at 80% 100%, #083F8899, #083F8800), linear-gradient(#02193CD9 30%, #022455D9 70%, #04316DD9); }
+.enquiry > .wrap { position: relative; z-index: 1; }
+.enquiry-heading { margin-bottom: 56px; }
+.enquiry-heading .heading { color: inherit; margin-bottom: 16px; }
+.enquiry-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start; }
+.panel { background: var(--color-surface); color: var(--color-text); }
+.form { padding: 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.field input, .field textarea { width: 100%; height: 52px; padding: 0 15px; border: 1px solid var(--color-field-line); border-radius: 0; background: var(--color-surface); color: var(--color-text); font: 400 1rem/1.25 "Open Sans", sans-serif; }
+.field textarea { height: 128px; min-height: 128px; padding: 15px; line-height: 1.5; resize: vertical; display: block; }
+.field ::placeholder { color: var(--color-text-muted); opacity: 1; }
+.field :is(input, textarea):focus { outline: 0; border-color: var(--color-brand); box-shadow: inset 0 0 0 1px var(--color-brand); }
+.field [aria-invalid="true"], .field [aria-invalid="true"]:focus { border-color: var(--color-error); box-shadow: inset 0 0 0 1px var(--color-error); }
+.error { color: var(--color-error); }
+.file, .drop { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 15px; border: 1px solid var(--color-field-line); }
+.file svg, .drop svg { flex: none; width: 20px; height: 20px; color: var(--color-brand); }
+.file .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file .small { flex: none; margin-right: auto; color: var(--color-text-muted); }
+.file button { flex: none; padding: 8px; margin-right: -8px; border: 0; background: none; color: var(--color-text-muted); cursor: pointer; transition: color .3s; }
+.file button svg { color: inherit; }
+.file button:hover { color: var(--color-text); }
+.drop { border-style: dashed; color: var(--color-brand); cursor: pointer; transition: background .3s; }
+.drop:hover, .drop.over { background: var(--brand-100); }
+.drop:focus-within { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+.files { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.files:empty { display: none; }
+.form .btn { width: 100%; padding: 18px 24px; }
+.form .note { margin-top: 16px; text-align: center; color: var(--color-text-muted); }
+.sent { padding: 56px; }
+.sent:focus { outline: 0; }
+.sent svg { width: 40px; height: 40px; margin: 0 0 24px -5px; color: var(--color-brand); }
+.sent p { margin-top: 16px; overflow-wrap: anywhere; }
+.portrait { height: 416px; margin-bottom: 24px; display: grid; place-content: center; background: var(--brand-100); color: var(--color-brand); }
+.person p + p { margin-top: 4px; }
+[hidden] { display: none !important; }
+
+/* FAQ */
+.faq { padding: var(--section-pad) 0 130px; }
+.faq .list { margin-top: 32px; }
+.faq details { padding: 24px 0; box-shadow: inset 0 -1px var(--color-line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: -24px 0; padding: 24px 0; list-style: none; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:focus-visible { outline-color: var(--color-brand); outline-offset: -2px; }
+.faq summary svg { flex: none; width: 24px; height: 24px; color: var(--color-brand); }
+.faq details[open] .plus, .faq details:not([open]) .minus { display: none; }
+.faq p { max-width: 720px; padding-top: 8px; }
+.faq details::details-content { height: 0; overflow: clip; transition: height .3s, content-visibility .3s allow-discrete; }
+.faq details[open]::details-content { height: auto; }
+
+/* Footer */
+.footer { padding: 90px 0 80px; background: var(--brand-900); color: var(--color-on-brand); }
+.footer .wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 80px; font-size: 1rem; line-height: 1.25; }
+.footer .logo svg { width: 165.77px; height: 53.43px; }
+.footer .column { padding-top: 16px; }
+.footer .column p + p { margin-top: 8px; }
+.footer a:not(.logo) { text-decoration: underline; text-underline-offset: 3px; }
+/* Credit for the 3D model: a faded label in the bottom padding, so the footer keeps its height. The panel touches the label, so the pointer can reach its links. */
+.footer .wrap { position: relative; }
+.footer .credit { position: absolute; left: var(--page-pad); right: var(--page-pad); bottom: -62px; pointer-events: none; }
+.credit > * { pointer-events: auto; }
+.credit button { display: block; padding: 12px 0; border: 0; background: none; font: inherit; color: rgba(255, 255, 255, .6); cursor: pointer; transition: color .3s; }
+.credit button:hover, .credit button[aria-expanded="true"] { color: var(--color-on-brand); }
+.credit-full { position: absolute; left: 0; bottom: 100%; max-width: 100%; visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+.credit-full p { padding: 12px 16px; background: var(--color-surface); color: var(--color-text); }
+.credit button[aria-expanded="true"] + .credit-full { visibility: visible; opacity: 1; }
+@media (hover: hover) { .credit button:hover + .credit-full, .credit-full:hover { visibility: visible; opacity: 1; } }
+
+/* Phones. Design: page "Website v1", frame "Website v1: mobil" and the frames beside it. */
+@media (max-width: 767px) {
+  :root { --section-pad: 80px; --page-pad: 16px; --header: 64px; }
+  html:has(.menu[open]) { overflow: hidden; }
+  body { min-width: 320px; font-size: 1rem; }
+  .heading, .choice .heading { font-size: 1.75rem; }
+  .title { font-size: 1.25rem; }
+  .keep { white-space: normal; }
+  .wide { display: none; }
+  .narrow { display: inline; }
+
+  /* Header: the short button appears together with the white background. */
+  .header { min-width: 0; }
+  .logo svg, .header .logo svg { width: 112px; height: 36.1px; }
+  .header .logo, .menu .logo { margin-bottom: -5.2px; }
+  .header nav { margin-left: auto; margin-right: 8px; }
+  .header nav a:not(.btn) { display: none; }
+  .header .btn { padding: 12px 16px; visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; }
+  .header.scrolled .btn { visibility: visible; opacity: 1; }
+  .menu-button { display: grid; place-content: center end; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .menu-button svg { width: 28px; height: 28px; margin-right: -3.5px; }
+  .header.scrolled .menu-button, .menu .menu-button { color: var(--color-brand); }
+
+  .menu { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0 16px 32px; border: 0; background: var(--color-surface); color: var(--color-text); overflow-y: auto; overscroll-behavior: contain; opacity: 0; transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; }
+  .menu[open] { display: flex; flex-direction: column; opacity: 1; }
+  @starting-style { .menu[open] { opacity: 0; } }
+  .menu::backdrop { background: none; }
+  .menu-top { flex: none; height: var(--header); margin: 0 -16px 16px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: inset 0 -1px var(--color-line); }
+  .menu-top svg { display: block; }
+  .menu-top .menu-button svg { margin-right: -5.5px; }
+  .menu .grey { fill: var(--color-logo-grey); }
+  .menu .blue { fill: var(--color-logo-blue); }
+  .menu nav a { display: block; padding: 24px 0; box-shadow: inset 0 -1px var(--color-line); }
+  .menu :focus-visible { outline-color: var(--color-brand); outline-offset: -2px; }
+  .menu-contact { margin-top: auto; padding-top: 32px; }
+  .menu-contact p + p { margin-top: 8px; }
+  .menu-contact .btn { display: block; margin-top: 24px; }
+
+  /* Hero: copy, part, proof points. The height follows the content. */
+  .hero { min-height: 0; background:
+    radial-gradient(75% 27.5% at 50% 60%, rgba(25, 88, 177, .5), rgba(25, 88, 177, 0) 100%),
+    linear-gradient(180deg, var(--brand-950) 0%, var(--brand-900) 42%, var(--hero-glow) 86%, var(--brand-900) 100%); }
+  .hero-main { display: block; padding-top: calc(var(--header) + 32px); }
+  .hero-copy { width: auto; }
+  .hero h1 { font-size: 2.25rem; line-height: 1.15; text-wrap: wrap; }
+  .hero-copy p { margin: 16px 0 32px; }
+  .hero-copy .btn { display: block; }
+  /* Square, with the empty edge of the picture tucked under its neighbours. */
+  .part3d { position: relative; inset: auto; width: auto; height: min(100vw, 460px); margin: -20px -16px; }
+  .proof { flex-direction: column; justify-content: flex-start; gap: 16px; padding-top: 16px; padding-bottom: 40px; }
+  .proof li:nth-child(1) svg { margin-left: -5px; margin-right: -3px; }
+  .proof li:nth-child(2) svg { margin-left: -4px; margin-right: -4px; }
+  .proof li:nth-child(3) svg { margin-left: -7px; margin-right: -1px; }
+
+  .cards { margin-top: 40px; height: auto; display: grid; grid-template: 380px 260px 260px / minmax(0, 1fr); }
+  .card, .card:first-child { grid-row: auto; padding: 24px; }
+  .castings { background-position: 0 0, 37.5% 50%; --shade: linear-gradient(#02245500 35%, #022455D9 78%, #022455F5); }
+
+  /* The part stays still, the line crosses it. Both texts share one place under it. */
+  .fine, .allowance { display: none; }
+  .open { display: inline; }
+  .line { top: -4%; bottom: -4%; }
+  .indicator { right: 6px; height: 80px; margin-top: -40px; }
+  .indicator i { height: 28px; transform: translateY(calc(var(--s) * 52px)); }
+  .moving .pin { padding: var(--header) 16px 0; }
+  .moving .track { height: auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: clamp(32px, 7svh, 50px); }
+  .moving .stage-wrap { position: static; display: block; width: 100%; transform: none; }
+  .moving .stage { width: min(100%, 42svh * 772 / 540); margin: auto; }
+  .moving .texts { display: grid; width: 100%; }
+  .moving .text { position: static; grid-area: 1 / 1; width: auto; transform: none; }
+  .still .pin { padding: 80px 16px; }
+  .still .stage { margin-bottom: 40px; }
+  .still .texts { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+
+  /* Why us: both options, then the result. All plus signs stand in one column. */
+  .overlap { height: auto; display: flex; flex-direction: column; gap: 8px; }
+  .overlap::before, .overlap::after { content: none; }
+  .side { flex-direction: row-reverse; align-items: center; padding: 24px 0 24px 24px; background: var(--brand-100); }
+  .side div { position: relative; z-index: 1; flex: 1; min-width: 0; height: auto; padding: 0; }
+  .side img { width: auto; height: 140px; }
+  .europe img { margin: 0 -44px 0 -8px; }
+  .asia img { align-self: center; margin-left: -32px; }
+  .side li { min-height: 27px; color: var(--color-text-muted); }
+  .side li.strong { color: var(--color-text); }
+  .side li svg { width: 24px; height: 27px; }
+  .us { padding: 32px 24px 40px 56px; text-align: left; }
+  .us .logo { flex: none; display: block; margin-left: -32px; }
+  .us .logo svg { width: 132px; height: 42.54px; margin-bottom: -6.1px; }
+  .us .heading, .us p + .heading { position: relative; margin-top: 32px; }
+  .us .heading::before { content: ""; position: absolute; left: -32px; top: 5px; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath fill='%23fff' d='M450-450H220v-60h230v-230h60v230h230v60H510v230h-60v-230Z'/%3E%3C/svg%3E"); }
+  /* EU quality first, in the order of the two options above. */
+  .us .heading:first-of-type, .us .heading:first-of-type + p { order: 1; }
+
+  .quality .columns { margin-top: 40px; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+
+  .enquiry-heading { margin-bottom: 40px; }
+  .enquiry-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .form { padding: 24px; gap: 24px; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .drop { height: auto; min-height: 52px; padding: 15px; }
+  .file button { padding: 14px; margin-right: -14px; }
+  .sent { padding: 32px 24px; }
+  .portrait { height: 400px; }
+  .person p + p { margin-top: 8px; }
+
+  .faq { padding-bottom: var(--section-pad); }
+  .faq .list { margin-top: 16px; }
+
+  .footer { padding: 56px 0; }
+  .footer .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .footer .logo svg { width: 132px; height: 42.54px; margin-bottom: -6.1px; }
+  .footer .column { padding-top: 0; }
+  .footer .credit { bottom: -50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after, .faq details::details-content { transition: none !important; }
+}
