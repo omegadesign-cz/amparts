@@ -5,7 +5,7 @@
 @font-face { font-family: "Open Sans"; font-weight: 600; font-display: swap; src: url(assets/open-sans-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
-  --brand-100: #E0ECFF; --brand-200: #C3DBFF; --brand-700: #083F88; --brand-800: #04316D; --brand-900: #022455; --brand-950: #02193C;
+  --brand-100: #E0ECFF; --brand-200: #C3DBFF; --brand-300: #97C0FC; --brand-700: #083F88; --brand-800: #04316D; --brand-900: #022455; --brand-950: #02193C;
   --color-brand: var(--brand-700); --color-brand-hover: var(--brand-900); --color-on-brand-hover: var(--brand-100);
   --color-text: #0F1B2D; --color-text-muted: #5A6575; --color-on-brand: #FFFFFF;
   --color-surface: #FFFFFF; --color-line: #E3E8EF; --color-field-line: #76839A; --color-error: #B3261E;
@@ -62,29 +62,31 @@ section, footer { scroll-margin-top: var(--header); }
 .hero {
   min-height: clamp(640px, 85vh, 960px); min-height: clamp(640px, 85svh, 960px);
   display: flex; flex-direction: column; position: relative; overflow: hidden; color: var(--color-on-brand);
-  background:
-    radial-gradient(46% 62% at 76% 44%, rgba(25, 88, 177, .5), rgba(25, 88, 177, 0) 100%),
-    linear-gradient(180deg, var(--brand-950) 0%, var(--brand-900) 42%, var(--hero-glow) 86%, var(--brand-900) 100%);
+  --fade-start: .79; --fade-end: 1.02; --curve: 1; --glow: .76, .42, .34, .42; /* read by hero-background.js; glow: x, y, width, height */
+  background: linear-gradient(#021A3E 0%, #021B40 5%, #021C42 10%, #021D45 15%, #021F49 20%, #02214D 25%, #022554 30%, #02295B 35%, #022E63 40%, #02346B 45%, #023A74 50%, #01407C 55%, #014584 60%, #014A8A 65%, #014D8F 70%, #014F92 75%, #105B9C 80%, #4985BC 85%, #A4C4E3 90%, #E6EFF8 95%, #FEFEFF 100%); /* until the canvas is drawn, and without WebGL */
 }
 .hero-main { position: relative; flex: 1; padding-top: var(--header); display: flex; align-items: center; }
 .hero-copy { position: relative; z-index: 1; width: min(660px, 52%); pointer-events: none; }
 .hero-copy a { pointer-events: auto; }
 .hero h1 { font-size: 3.5rem; line-height: 1.2; letter-spacing: -.02em; font-weight: 600; }
-.hero-copy p { margin: 24px 0 40px; }
+.hero-copy p { max-width: 580px; margin: 24px 0 40px; }
+.hero-background { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Fades the lower edge of the part's shadow into the white page. */
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 60px; background: linear-gradient(#FFF0, #FFFFFF1B 20%, #FFFFFF5A 40%, #FFFFFFA5 60%, #FFFFFFE4 80%, #FFF); pointer-events: none; }
 /* The stage is larger than the part, so it is never cut off while turning. */
-.part3d { position: absolute; top: -20px; bottom: -100px; right: max(0px, calc(50% - 720px)); width: min(56%, 820px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.part3d { position: absolute; top: 0; bottom: -20px; right: max(-60px, -4.2vw); width: min(56%, 820px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .part3d.dragging { cursor: grabbing; }
 .part3d canvas, .part3d img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .part3d img { object-fit: contain; pointer-events: none; }
 .part3d canvas { opacity: 0; transition: opacity .5s; }
 .part3d.ready canvas { opacity: 1; }
 .part3d.ready img { visibility: hidden; transition: visibility 0s .5s; } /* stays until the 3D part has faded in over it */
-.proof { position: relative; padding-top: 32px; padding-bottom: 32px; display: flex; justify-content: space-between; gap: 24px; font-weight: 600; pointer-events: none; }
-.proof li { display: flex; align-items: center; gap: 16px; }
-.proof svg { flex: none; width: 40px; height: 40px; margin: -2px -5px; }
-.proof li:nth-child(2) svg { margin-left: -8px; margin-right: -8px; }
-.proof li:nth-child(3) svg { margin-left: -11px; margin-right: -11px; }
 @media (max-width: 1200px) { .hero h1 { font-size: 2.75rem; text-wrap: balance; } }
+
+/* Benefits */
+.benefits { padding-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.benefits li { padding-left: 24px; box-shadow: inset 1px 0 var(--brand-300); }
+.benefits .title { margin-bottom: 8px; }
 
 /* Range */
 .range { padding: var(--section-pad) 0; }
@@ -172,6 +174,7 @@ section, footer { scroll-margin-top: var(--header); }
 /* Quality */
 .quality { padding: var(--section-pad) 0; }
 .quality .columns { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+.quality svg { display: block; width: 40px; height: 40px; margin: -2px -3px 14px; color: var(--color-brand); }
 .quality .title { margin-bottom: 8px; }
 
 /* Enquiry */
@@ -223,7 +226,7 @@ section, footer { scroll-margin-top: var(--header); }
 .faq summary:focus-visible { outline-color: var(--color-brand); outline-offset: -2px; }
 .faq summary svg { flex: none; width: 24px; height: 24px; color: var(--color-brand); }
 .faq details[open] .plus, .faq details:not([open]) .minus { display: none; }
-.faq p { max-width: 720px; padding-top: 8px; }
+.faq p { max-width: 600px; padding-top: 8px; }
 .faq details::details-content { height: 0; overflow: clip; transition: height .3s, content-visibility .3s allow-discrete; }
 .faq details[open]::details-content { height: auto; }
 
@@ -283,21 +286,18 @@ section, footer { scroll-margin-top: var(--header); }
   .menu-contact p + p { margin-top: 8px; }
   .menu-contact .btn { display: block; margin-top: 24px; }
 
-  /* Hero: copy, part, proof points. The height follows the content. */
-  .hero { min-height: 0; background:
-    radial-gradient(75% 27.5% at 50% 60%, rgba(25, 88, 177, .5), rgba(25, 88, 177, 0) 100%),
-    linear-gradient(180deg, var(--brand-950) 0%, var(--brand-900) 42%, var(--hero-glow) 86%, var(--brand-900) 100%); }
+  /* Hero: copy, part. The height follows the content. */
+  .hero { min-height: 0; --fade-start: .8; --curve: .5; --glow: .5, .72, .7, .24; background: linear-gradient(#021A3E 0%, #021B40 5%, #021C42 10%, #021D45 15%, #021F49 20%, #02214D 25%, #022554 30%, #02295B 35%, #022E63 40%, #02346B 45%, #023A74 50%, #01407C 55%, #014584 60%, #014A8A 65%, #014D8F 70%, #014F92 75%, #0C589A 80%, #3E7DB7 85%, #9BBEE0 90%, #E3EDF8 95%, #FEFEFF 100%); }
+  .hero::after { height: 45px; }
   .hero-main { display: block; padding-top: calc(var(--header) + 32px); }
   .hero-copy { width: auto; }
   .hero h1 { font-size: 2.25rem; text-wrap: wrap; }
   .hero-copy p { margin: 16px 0 32px; }
   .hero-copy .btn { display: block; }
   /* Square, with the empty edge of the picture tucked under its neighbours. */
-  .part3d { position: relative; inset: auto; width: auto; height: min(100vw, 460px); margin: -20px -16px; }
-  .proof { flex-direction: column; justify-content: flex-start; gap: 16px; padding-top: 16px; padding-bottom: 40px; }
-  .proof li:nth-child(1) svg { margin-left: -5px; margin-right: -3px; }
-  .proof li:nth-child(2) svg { margin-left: -4px; margin-right: -4px; }
-  .proof li:nth-child(3) svg { margin-left: -7px; margin-right: -1px; }
+  .part3d { position: relative; inset: auto; width: auto; height: min(100vw, 460px); margin: -20px -16px 0; }
+
+  .benefits { padding-top: 16px; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 
   .cards { margin-top: 40px; height: auto; display: grid; grid-template: 380px 260px 260px / minmax(0, 1fr); }
   .card, .card:first-child { grid-row: auto; padding: 24px; }
